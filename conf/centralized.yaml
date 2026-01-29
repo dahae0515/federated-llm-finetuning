@@ -1,0 +1,5 @@
+seed: 42
+device: cpu
+
+dataset:
+  name: "medalpaca/medical_meadow_medical_flashcards"

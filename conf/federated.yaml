@@ -1,0 +1,56 @@
+# conf/federated.yaml
+defaults:
+  - _self_
+
+seed: 42
+device: cpu
+
+dataset:
+  name: medalpaca/medical_meadow_medical_flashcards
+
+flower:
+  num_clients: 2
+  num_rounds: 1
+
+  # ✅ 추가 (서버가 참조함)
+  fraction_fit: 1.0        # 학습에 참여할 클라이언트 비율
+  fraction_evaluate: 1.0   # 평가에 참여할 비율 (서버 코드에 있으면 필요)
+  min_fit_clients: 2
+  min_evaluate_clients: 2   #최소 학습 클라이언트 수
+  min_available_clients: 2
+
+  # ✅ 추가: 시뮬레이션 클라이언트 리소스
+  client_resources:
+    num_cpus: 1
+    num_gpus: 0
+# ✅ 추가: 모델 설정
+
+model:
+  name: gpt2
+  use_fast_tokenizer: true
+  quantization: 8
+  gradient_checkpointing: false
+  lora:
+    target_modules: null
+    peft_lora_r: 8
+    peft_lora_alpha: 16
+
+train:
+  save_every_round: 1
+  padding_side: right
+  seq_length: 256
+  training_arguments:
+    per_device_train_batch_size: 1
+    gradient_accumulation_steps: 4
+    num_train_epochs: 1
+    learning_rate: 2e-4
+    logging_steps: 10
+    save_steps: 200
+    save_total_limit: 1
+    fp16: false
+    bf16: false
+    report_to: none
+
+# (필요하면 여기에 따로 둠)
+client:
+  model: ${model}
